@@ -1,0 +1,14 @@
+0 10000 all zero
+10000 20000 carry-in only
+20000 30000 no carries (p only)
+30000 40000 all generate
+40000 50000 maximum: 15+15+1
+50000 60000 g0 carried through p1,p2
+60000 70000 g3 only: carry out
+70000 80000 alternating, all propagate
+80000 90000 alternating + cin
+90000 100000 mixed g/p/kill
+100000 110000 critical: A=1111 B=0000 C0=0
+110000 120000 critical: C0 0->1, S 1111->0000
+REG_START 150000
+REG_END 250000

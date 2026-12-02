@@ -1,0 +1,25 @@
+VCD info: dumpfile tb_cla4.vcd opened for output.
+
+Phase 1: directed vectors (combinational cla4)
+  test                                 a     b   cin | expected  | cout sum  | result
+  all zero                            0000  0000  0  |  0 0000  |  0  0000  | PASS
+  carry-in only                       0000  0000  1  |  0 0001  |  0  0001  | PASS
+  no carries (p only)                 0101  0010  0  |  0 0111  |  0  0111  | PASS
+  all generate                        1111  1111  0  |  1 1110  |  1  1110  | PASS
+  maximum: 15+15+1                    1111  1111  1  |  1 1111  |  1  1111  | PASS
+  g0 carried through p1,p2            0111  0001  0  |  0 1000  |  0  1000  | PASS
+  g3 only: carry out                  1000  1000  0  |  1 0000  |  1  0000  | PASS
+  alternating, all propagate          1010  0101  0  |  0 1111  |  0  1111  | PASS
+  alternating + cin                   1010  0101  1  |  1 0000  |  1  0000  | PASS
+  mixed g/p/kill                      0110  0011  1  |  0 1010  |  0  1010  | PASS
+  critical: A=1111 B=0000 C0=0        1111  0000  0  |  0 1111  |  0  1111  | PASS
+  critical: C0 0->1, S 1111->0000     1111  0000  1  |  1 0000  |  1  0000  | PASS
+
+Phase 2: registered adder (Fig. 1(i)), one new vector per clock
+  registered checks done (errors so far: 0)
+
+Phase 3: exhaustive, 512 / 512 combinations checked, 0 failures
+
+TOTAL: 533 checks, 0 errors -> ALL PASSED
+
+../tb/tb_cla4.v:138: $finish called at 762000 (1ps)

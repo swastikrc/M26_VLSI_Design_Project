@@ -1,0 +1,361 @@
+magic
+tech scmos
+timestamp 1796126244
+<< checkpaint >>
+rect -127 -67 1153 823
+<< nwell >>
+rect -6 467 1032 667
+rect -6 89 1032 289
+<< metal1 >>
+rect -60 577 -18 756
+rect 0 746 1086 756
+rect -60 557 1026 577
+rect -60 199 -18 557
+rect 1044 388 1086 746
+rect 0 368 1086 388
+rect -60 179 1026 199
+rect -60 0 -18 179
+rect 1044 10 1086 368
+rect 0 0 1086 10
+<< metal3 >>
+rect 12 687 33 690
+rect 12 447 15 681
+rect 66 673 69 681
+rect 66 456 69 668
+rect 102 466 105 744
+rect 129 687 132 695
+rect 165 673 168 681
+rect 66 453 87 456
+rect 12 444 33 447
+rect 21 309 51 312
+rect 21 69 24 303
+rect 84 300 87 453
+rect 201 439 204 744
+rect 237 687 240 695
+rect 246 687 258 690
+rect 246 681 249 687
+rect 237 678 249 681
+rect 291 673 294 681
+rect 327 493 330 744
+rect 363 687 366 695
+rect 372 687 384 690
+rect 372 681 375 687
+rect 363 678 375 681
+rect 417 673 420 681
+rect 354 453 357 488
+rect 453 453 456 744
+rect 480 687 483 695
+rect 516 673 519 681
+rect 552 493 555 744
+rect 606 507 609 690
+rect 615 673 618 681
+rect 687 507 690 690
+rect 741 687 744 695
+rect 696 673 699 681
+rect 777 673 780 681
+rect 498 453 501 488
+rect 813 456 816 744
+rect 849 687 852 695
+rect 858 687 870 690
+rect 858 681 861 687
+rect 849 678 861 681
+rect 903 673 906 681
+rect 903 466 906 668
+rect 939 475 942 744
+rect 975 466 978 474
+rect 804 453 816 456
+rect 903 453 906 461
+rect 804 421 807 453
+rect 867 444 879 447
+rect 102 295 105 393
+rect 120 358 123 366
+rect 165 286 168 303
+rect 696 300 708 303
+rect 39 75 42 83
+rect 3 66 24 69
+rect 75 12 78 281
+rect 138 75 141 83
+rect 102 66 105 74
+rect 174 12 177 263
+rect 228 66 231 249
+rect 237 75 240 83
+rect 286 75 294 78
+rect 345 75 348 83
+rect 291 66 312 69
+rect 381 12 384 272
+rect 462 241 465 249
+rect 435 66 438 236
+rect 444 75 447 83
+rect 525 75 528 83
+rect 489 61 492 69
+rect 561 12 564 263
+rect 696 258 699 300
+rect 813 295 816 312
+rect 876 303 879 444
+rect 939 385 942 393
+rect 885 309 915 312
+rect 831 286 834 303
+rect 876 300 888 303
+rect 687 255 699 258
+rect 597 75 609 78
+rect 651 75 654 83
+rect 606 69 609 75
+rect 597 61 600 69
+rect 606 66 618 69
+rect 687 12 690 255
+rect 741 66 744 249
+rect 750 75 753 83
+rect 831 75 834 83
+rect 795 66 798 74
+rect 867 12 870 281
+rect 948 88 951 461
+rect 984 322 987 366
+rect 948 78 951 83
+rect 898 75 906 78
+rect 948 75 960 78
+rect 903 66 924 69
+rect 993 12 996 290
+<< m4contact >>
+rect 65 668 70 673
+rect 128 695 133 700
+rect 164 668 169 673
+rect 101 461 106 466
+rect 236 695 241 700
+rect 290 668 295 673
+rect 362 695 367 700
+rect 416 668 421 673
+rect 326 488 331 493
+rect 353 488 358 493
+rect 479 695 484 700
+rect 515 668 520 673
+rect 740 695 745 700
+rect 614 668 619 673
+rect 695 668 700 673
+rect 776 668 781 673
+rect 497 488 502 493
+rect 551 488 556 493
+rect 848 695 853 700
+rect 902 668 907 673
+rect 938 470 943 475
+rect 902 461 907 466
+rect 947 461 952 466
+rect 974 461 979 466
+rect 200 434 205 439
+rect 803 416 808 421
+rect 758 380 763 385
+rect 119 353 124 358
+rect 182 353 187 358
+rect 101 290 106 295
+rect 74 281 79 286
+rect 164 281 169 286
+rect 38 83 43 88
+rect 380 272 385 277
+rect 173 263 178 268
+rect 137 83 142 88
+rect 101 74 106 79
+rect 236 83 241 88
+rect 344 83 349 88
+rect 281 74 286 79
+rect 560 263 565 268
+rect 434 236 439 241
+rect 461 236 466 241
+rect 443 83 448 88
+rect 524 83 529 88
+rect 488 56 493 61
+rect 938 380 943 385
+rect 812 290 817 295
+rect 830 281 835 286
+rect 866 281 871 286
+rect 650 83 655 88
+rect 596 56 601 61
+rect 749 83 754 88
+rect 830 83 835 88
+rect 794 74 799 79
+rect 983 317 988 322
+rect 992 290 997 295
+rect 947 83 952 88
+rect 893 74 898 79
+<< metal4 >>
+rect 133 696 236 699
+rect 367 696 479 699
+rect 745 696 848 699
+rect 70 669 164 672
+rect 169 669 290 672
+rect 295 669 416 672
+rect 421 669 515 672
+rect 520 669 614 672
+rect 619 669 695 672
+rect 700 669 776 672
+rect 781 669 902 672
+rect 331 489 353 492
+rect 502 489 551 492
+rect 822 471 938 474
+rect 106 462 168 465
+rect 907 462 947 465
+rect 952 462 974 465
+rect 642 417 803 420
+rect 763 381 938 384
+rect 124 354 182 357
+rect 822 318 983 321
+rect 106 291 195 294
+rect 817 291 992 294
+rect 79 282 164 285
+rect 835 282 866 285
+rect 178 264 240 267
+rect 502 264 560 267
+rect 439 237 461 240
+rect 43 84 137 87
+rect 142 84 236 87
+rect 241 84 344 87
+rect 349 84 443 87
+rect 448 84 524 87
+rect 529 84 650 87
+rect 655 84 749 87
+rect 754 84 830 87
+rect 835 84 947 87
+rect 106 75 281 78
+rect 799 75 893 78
+rect 493 57 596 60
+<< m345contact >>
+rect 497 335 502 340
+<< m5contact >>
+rect 497 263 502 268
+<< metal5 >>
+rect 498 268 501 335
+use dffin XFA0
+timestamp 0
+transform 1 0 45 0 -1 378
+box -6 0 105 189
+use invx1 XIDA0
+timestamp 0
+transform 1 0 9 0 -1 378
+box -6 0 33 189
+use dffin XFNA0
+timestamp 0
+transform 1 0 0 0 1 0
+box -6 0 105 189
+use dffin XFA1
+timestamp 0
+transform 1 0 477 0 -1 756
+box -6 0 105 189
+use invx1 XIDA1
+timestamp 0
+transform 1 0 351 0 -1 756
+box -6 0 33 189
+use dffin XFNA1
+timestamp 0
+transform 1 0 378 0 -1 756
+box -6 0 105 189
+use dffin XFA2
+timestamp 0
+transform 1 0 738 0 -1 756
+box -6 0 105 189
+use invx1 XIDA2
+timestamp 0
+transform 1 0 837 0 -1 756
+box -6 0 33 189
+use dffin XFNA2
+timestamp 0
+transform 1 0 864 0 -1 756
+box -6 0 105 189
+use dffin XFA3
+timestamp 0
+transform 1 0 909 0 -1 378
+box -6 0 105 189
+use invx1 XIDA3
+timestamp 0
+transform 1 0 873 0 -1 378
+box -6 0 33 189
+use dffin XFNA3
+timestamp 0
+transform 1 0 864 0 1 378
+box -6 0 105 189
+use dffin XFB0
+timestamp 0
+transform 1 0 27 0 -1 756
+box -6 0 105 189
+use invx1 XIDB0
+timestamp 0
+transform 1 0 0 0 -1 756
+box -6 0 33 189
+use dffin XFNB0
+timestamp 0
+transform 1 0 27 0 1 378
+box -6 0 105 189
+use dffin XFB1
+timestamp 0
+transform 1 0 126 0 -1 756
+box -6 0 105 189
+use invx1 XIDB1
+timestamp 0
+transform 1 0 225 0 -1 756
+box -6 0 33 189
+use dffin XFNB1
+timestamp 0
+transform 1 0 252 0 -1 756
+box -6 0 105 189
+use dffin XFB2
+timestamp 0
+transform 1 0 486 0 1 0
+box -6 0 105 189
+use invx1 XIDB2
+timestamp 0
+transform 1 0 585 0 1 0
+box -6 0 33 189
+use dffin XFNB2
+timestamp 0
+transform 1 0 612 0 1 0
+box -6 0 105 189
+use dffin XFB3
+timestamp 0
+transform 1 0 918 0 1 0
+box -6 0 105 189
+use invx1 XIDB3
+timestamp 0
+transform 1 0 891 0 1 0
+box -6 0 33 189
+use dffin XFNB3
+timestamp 0
+transform 1 0 792 0 1 0
+box -6 0 105 189
+use dffin XFC0
+timestamp 0
+transform 1 0 306 0 1 0
+box -6 0 105 189
+use invx1 XIDC0
+timestamp 0
+transform 1 0 279 0 1 0
+box -6 0 33 189
+use dffin XFNC0
+timestamp 0
+transform 1 0 99 0 1 0
+box -6 0 105 189
+use dffout XFS0
+timestamp 0
+transform 1 0 198 0 1 0
+box -6 0 87 189
+use dffout XFS1
+timestamp 0
+transform 1 0 405 0 1 0
+box -6 0 87 189
+use dffout XFS2
+timestamp 0
+transform 1 0 576 0 -1 756
+box -6 0 87 189
+use dffout XFS3
+timestamp 0
+transform 1 0 711 0 1 0
+box -6 0 87 189
+use dffout XFCO
+timestamp 0
+transform 1 0 657 0 -1 756
+box -6 0 87 189
+use clkbuf XCB
+timestamp 0
+transform 1 0 963 0 1 378
+box -6 0 69 189
+use cla4_core cla4_core_0
+timestamp 0
+transform 1 0 162 0 1 189
+box -73 -67 775 445
+<< end >>

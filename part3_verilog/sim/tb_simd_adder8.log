@@ -1,0 +1,34 @@
+VCD info: dumpfile tb_simd_adder8.vcd opened for output.
+
+Phase 1: 8-bit mode (SIMD_MODE = 0)
+  zero                                 mode=0  a=00 b=00 cin=0 | exp sum=00 lo=0 hi=0 | got sum=00 lo=0 hi=0 | PASS
+  carry crosses the nibble boundary    mode=0  a=0f b=01 cin=0 | exp sum=10 lo=1 hi=0 | got sum=10 lo=1 hi=0 | PASS
+  carry ripples to bit 7               mode=0  a=7f b=01 cin=0 | exp sum=80 lo=1 hi=0 | got sum=80 lo=1 hi=0 | PASS
+  8-bit overflow -> cout_hi            mode=0  a=ff b=01 cin=0 | exp sum=00 lo=1 hi=1 | got sum=00 lo=1 hi=1 | PASS
+  all propagate, cin = 0               mode=0  a=ff b=00 cin=0 | exp sum=ff lo=0 hi=0 | got sum=ff lo=0 hi=0 | PASS
+  critical: cin 0->1 through 8 bits    mode=0  a=ff b=00 cin=1 | exp sum=00 lo=1 hi=1 | got sum=00 lo=1 hi=1 | PASS
+  alternating + cin                    mode=0  a=a5 b=5a cin=1 | exp sum=00 lo=1 hi=1 | got sum=00 lo=1 hi=1 | PASS
+  random mix                           mode=0  a=3c b=47 cin=0 | exp sum=83 lo=1 hi=0 | got sum=83 lo=1 hi=0 | PASS
+
+Phase 2: dual 4-bit mode (SIMD_MODE = 1), same operands
+  lower carry blocked at boundary      mode=1  a=0f b=01 cin=0 | exp sum=00 lo=1 hi=0 | got sum=00 lo=1 hi=0 | PASS
+  lower overflows, upper unaffected    mode=1  a=ff b=01 cin=0 | exp sum=f0 lo=1 hi=0 | got sum=f0 lo=1 hi=0 | PASS
+  critical vector: CLA1 isolated       mode=1  a=ff b=00 cin=1 | exp sum=f0 lo=1 hi=0 | got sum=f0 lo=1 hi=0 | PASS
+  both sub-words overflow              mode=1  a=88 b=88 cin=0 | exp sum=00 lo=1 hi=1 | got sum=00 lo=1 hi=1 | PASS
+  INT4: 5+2+1 and 3+4                  mode=1  a=35 b=42 cin=1 | exp sum=78 lo=0 hi=0 | got sum=78 lo=0 hi=0 | PASS
+  alternating + cin                    mode=1  a=a5 b=5a cin=1 | exp sum=f0 lo=1 hi=0 | got sum=f0 lo=1 hi=0 | PASS
+
+Phase 3: SIMD_MODE toggled, operands fixed (a=FF, b=01, cin=0)
+  mode 0: FF+01 = 1_00                 mode=0  a=ff b=01 cin=0 | exp sum=00 lo=1 hi=1 | got sum=00 lo=1 hi=1 | PASS
+  mode 1: F+1 = 1_0 | F+0 = 0_F        mode=1  a=ff b=01 cin=0 | exp sum=f0 lo=1 hi=0 | got sum=f0 lo=1 hi=0 | PASS
+  mode 0 again                         mode=0  a=ff b=01 cin=0 | exp sum=00 lo=1 hi=1 | got sum=00 lo=1 hi=1 | PASS
+
+Phase 4: registered adder, mode and data change every cycle
+  registered checks done (errors so far: 0)
+
+Phase 5: mode 0 exhaustive: 131072 / 131072 combinations, 0 failures (65536 with a carry crossing into CLA1)
+Phase 5: mode 1 exhaustive: 131072 / 131072 combinations, 0 failures (65536 with a lower carry that had to be blocked)
+
+TOTAL: 262170 checks, 0 errors -> ALL PASSED
+
+../tb/tb_simd_adder8.v:171: $finish called at 262444000 (1ps)

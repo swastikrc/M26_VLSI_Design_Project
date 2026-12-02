@@ -1,0 +1,19 @@
+0 10000 zero
+10000 20000 carry crosses the nibble boundary
+20000 30000 carry ripples to bit 7
+30000 40000 8-bit overflow -> cout_hi
+40000 50000 all propagate, cin = 0
+50000 60000 critical: cin 0->1 through 8 bits
+60000 70000 alternating + cin
+70000 80000 random mix
+80000 90000 lower carry blocked at boundary
+90000 100000 lower overflows, upper unaffected
+100000 110000 critical vector: CLA1 isolated
+110000 120000 both sub-words overflow
+120000 130000 INT4: 5+2+1 and 3+4
+130000 140000 alternating + cin
+140000 150000 mode 0: FF+01 = 1_00
+150000 160000 mode 1: F+1 = 1_0 | F+0 = 0_F
+160000 170000 mode 0 again
+REG_START 200000
+REG_END 300000

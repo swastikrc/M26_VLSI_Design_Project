@@ -1,0 +1,563 @@
+* ff
+.include "../../tech/TSMC_180nm.txt"
+.param tclk=1n tr=50p
+.param lam    = 0.09u
+.param lmin   = {2*lam}
+.param ldiff  = {5*lam}
+.param supply = 1.8
+
+.subckt nch d g s b w=0.9u l=0.18u
+M0 d g s b CMOSN W={w} L={l} AD={w*ldiff} AS={w*ldiff} PD={2*(w+ldiff)} PS={2*(w+ldiff)}
+.ends nch
+.subckt pch d g s b w=1.8u l=0.18u
+M0 d g s b CMOSP W={w} L={l} AD={w*ldiff} AS={w*ldiff} PD={2*(w+ldiff)} PS={2*(w+ldiff)}
+.ends pch
+
+.subckt inv in out vdd vss wp=1.8u wn=0.9u
+XP out in vdd vdd pch w={wp} l={lmin}
+XN out in vss vss nch w={wn} l={lmin}
+.ends inv
+
+.subckt tgate x y en enb vdd vss wp=1.8u wn=0.9u
+XN x en  y vss nch w={wn} l={lmin}
+XP x enb y vdd pch w={wp} l={lmin}
+.ends tgate
+
+* out = s ? in1 : in0
+.subckt tgmux s sb in1 in0 out vdd vss wp=1.8u wn=0.9u
+XT1 in1 out s  sb vdd vss tgate wp={wp} wn={wn}
+XT0 in0 out sb s  vdd vss tgate wp={wp} wn={wn}
+.ends tgmux
+
+* generate + propagate, TG logic, A = select
+*   gb = A ? B_bar : VDD  ->  g = A.B ;   pb = A ? B : B_bar  ->  p = A xor B
+.subckt gpcell a b g gb p pb vdd vss
+XIA  a ab vdd vss inv wp=2.7u wn=1.35u
+XIB  b bb vdd vss inv wp=2.7u wn=1.35u
+XMG  a ab bb vdd gb vdd vss tgmux wp=1.8u wn=0.9u
+XIG  gb g  vdd vss inv wp=3.6u wn=1.8u
+XMP  a ab b  bb  pb vdd vss tgmux wp=1.8u wn=0.9u
+XIP  pb p  vdd vss inv wp=3.6u wn=1.8u
+.ends gpcell
+
+* ---- footed domino AO21: out = a + b.c ----
+.subckt dom_ao21 clk a b c out dyn vdd vss
+XPRE dyn clk vdd vdd pch w=1.35u l={lmin}
+XKP  dyn out vdd vdd pch w=0.27u l=0.18u
+XNA  dyn a   x   vss nch w=2.7u l={lmin}
+XNB  dyn b   y   vss nch w=2.7u l={lmin}
+XNC  y   c   x   vss nch w=2.7u l={lmin}
+XFT  x   clk vss vss nch w=5.4u l={lmin}
+XOUT dyn out vdd vss inv wp=5.4u wn=0.63u
+.ends dom_ao21
+* C2 / C2_bar gates: heaviest loads (C3, C4, C3_bar, S2) -> stronger precharge and reset
+.subckt dom_ao21_c2 clk a b c out dyn vdd vss
+XPRE dyn clk vdd vdd pch w=2.7u l={lmin}
+XKP  dyn out vdd vdd pch w=0.27u l=0.18u
+XNA  dyn a   x   vss nch w=2.7u l={lmin}
+XNB  dyn b   y   vss nch w=2.7u l={lmin}
+XNC  y   c   x   vss nch w=2.7u l={lmin}
+XFT  x   clk vss vss nch w=5.4u l={lmin}
+XOUT dyn out vdd vss inv wp=5.4u wn=0.9u
+.ends dom_ao21_c2
+
+* ---- footed domino AND2: out = a.b ----
+.subckt dom_and2 clk a b out vdd vss
+XPRE dyn clk vdd vdd pch w=1.35u l={lmin}
+XKP  dyn out vdd vdd pch w=0.27u l=0.18u
+XNA  dyn a   y   vss nch w=2.7u l={lmin}
+XNB  y   b   x   vss nch w=2.7u l={lmin}
+XFT  x   clk vss vss nch w=5.4u l={lmin}
+XOUT dyn out vdd vss inv wp=5.4u wn=0.63u
+.ends dom_and2
+
+* ---- footless domino AO21 / AND2 (used only where every input is a
+*      level-1 domino output, which is 0 during precharge) -- G30, P30 ----
+.subckt dom_ao21_nf clk a b c out dyn vdd vss
+XPRE dyn clk vdd vdd pch w=1.35u l={lmin}
+XKP  dyn out vdd vdd pch w=0.27u l=0.18u
+XNA  dyn a   vss vss nch w=2.7u l={lmin}
+XNB  dyn b   y   vss nch w=2.7u l={lmin}
+XNC  y   c   vss vss nch w=2.7u l={lmin}
+XOUT dyn out vdd vss inv wp=5.4u wn=0.63u
+.ends dom_ao21_nf
+.subckt dom_and2_nf clk a b out vdd vss
+XPRE dyn clk vdd vdd pch w=1.35u l={lmin}
+XKP  dyn out vdd vdd pch w=0.27u l=0.18u
+XNA  dyn a   y   vss nch w=2.7u l={lmin}
+XNB  y   b   vss vss nch w=2.7u l={lmin}
+XOUT dyn out vdd vss inv wp=5.4u wn=0.63u
+.ends dom_and2_nf
+
+* ---- footed domino AO21 / AND2 with internal-node precharge ----
+*  Used for G30 / P30, whose stacked input (P32) is itself a domino output:
+*  without the extra pMOS the internal node y sits at 0 V after precharge
+*  and charge-shares with the dynamic node.
+.subckt dom_ao21_pc clk a b c out dyn vdd vss
+XPRE dyn clk vdd vdd pch w=1.35u l={lmin}
+XPY  y   clk vdd vdd pch w=0.27u l={lmin}
+XKP  dyn out vdd vdd pch w=0.27u l=0.18u
+XNA  dyn a   x   vss nch w=2.7u l={lmin}
+XNB  dyn b   y   vss nch w=2.7u l={lmin}
+XNC  y   c   x   vss nch w=2.7u l={lmin}
+XFT  x   clk vss vss nch w=5.4u l={lmin}
+XOUT dyn out vdd vss inv wp=5.4u wn=0.63u
+.ends dom_ao21_pc
+.subckt dom_and2_pc clk a b out vdd vss
+XPRE dyn clk vdd vdd pch w=1.35u l={lmin}
+XPY  y   clk vdd vdd pch w=0.27u l={lmin}
+XKP  dyn out vdd vdd pch w=0.27u l=0.18u
+XNA  dyn a   y   vss nch w=2.7u l={lmin}
+XNB  y   b   x   vss nch w=2.7u l={lmin}
+XFT  x   clk vss vss nch w=5.4u l={lmin}
+XOUT dyn out vdd vss inv wp=5.4u wn=0.63u
+.ends dom_and2_pc
+
+
+* ---- mirror carry gate: out = NOT( a.b + c.(a + b) )  (inverting majority) ----
+*  pull-up is the mirror image of the pull-down (majority is self-dual)
+.subckt mcarry a b c out vdd vss
+XNA1 out a n1  vss nch w=1.8u l={lmin}
+XNB1 n1  b vss vss nch w=1.8u l={lmin}
+XNC  out c n2  vss nch w=1.8u l={lmin}
+XNA2 n2  a vss vss nch w=1.8u l={lmin}
+XNB2 n2  b vss vss nch w=1.8u l={lmin}
+XPA1 out a p1  vdd pch w=5.4u l={lmin}
+XPB1 p1  b vdd vdd pch w=5.4u l={lmin}
+XPC  out c p2  vdd pch w=5.4u l={lmin}
+XPA2 p2  a vdd vdd pch w=5.4u l={lmin}
+XPB2 p2  b vdd vdd pch w=5.4u l={lmin}
+.ends mcarry
+
+* ---- static NOR2: kill signal K = NOT(A + B) = A_bar.B_bar ----
+.subckt nor2k a b out vdd vss
+XP1 out a n1  vdd pch w=3.6u l={lmin}
+XP2 n1  b vdd vdd pch w=3.6u l={lmin}
+XN1 out a vss vss nch w=0.9u l={lmin}
+XN2 out b vss vss nch w=0.9u l={lmin}
+.ends nor2k
+
+* ---- footed domino XOR sum with dual-rail carry: out = p.cb + pb.c ----
+*  static P / P_bar on top (their internal nodes precharge through dyn, so no
+*  charge sharing), monotonic domino carries C / C_bar at the bottom
+.subckt dom_xsum clk p pb c cb out vdd vss
+XPRE dyn clk vdd vdd pch w=1.35u l={lmin}
+XKP  dyn out vdd vdd pch w=0.27u l=0.18u
+XN1  dyn p   n1  vss nch w=2.7u l={lmin}
+XN2  n1  cb  x   vss nch w=2.7u l={lmin}
+XN3  dyn pb  n2  vss nch w=2.7u l={lmin}
+XN4  n2  c   x   vss nch w=2.7u l={lmin}
+XFT  x   clk vss vss nch w=5.4u l={lmin}
+XOUT dyn out vdd vss inv wp=3.6u wn=0.63u
+.ends dom_xsum
+
+* ---- sum: sxn = C ? P : P_bar = XNOR(P,C) ; s = INV(sxn) ----
+.subckt sumcell p pb c s vdd vss
+XIC  c cb vdd vss inv wp=0.9u wn=0.45u
+XMUX c cb p pb sxn vdd vss tgmux wp=0.9u wn=0.45u
+XOUT sxn s vdd vss inv wp=1.44u wn=0.72u
+.ends sumcell
+
+* ---- sum with both carry rails supplied (no C -> C_bar inverter) ----
+.subckt aoi21 a b c out vdd vss
+XN1 out a vss vss nch w=1.8u l={lmin}
+XN2 out b m   vss nch w=1.8u l={lmin}
+XN3 m   c vss vss nch w=1.8u l={lmin}
+XP1 out a pm  vdd pch w=3.6u l={lmin}
+XP2 pm  b vdd vdd pch w=3.6u l={lmin}
+XP3 pm  c vdd vdd pch w=3.6u l={lmin}
+.ends aoi21
+.subckt oai21 a b c out vdd vss
+XN1 out a m   vss nch w=1.8u l={lmin}
+XN2 m   b vss vss nch w=1.8u l={lmin}
+XN3 m   c vss vss nch w=1.8u l={lmin}
+XP1 out a vdd vdd pch w=3.6u l={lmin}
+XP2 out b pm  vdd pch w=3.6u l={lmin}
+XP3 pm  c vdd vdd pch w=3.6u l={lmin}
+.ends oai21
+.subckt ggen ah bh al bl out vdd vss
+* out = NOT(ah.bh + (ah + bh).al.bl)
+XN1 out ah m1  vss nch w=2.7u l={lmin}
+XN2 m1  bh vss vss nch w=2.7u l={lmin}
+XN3 out ah m2  vss nch w=2.7u l={lmin}
+XN4 out bh m2  vss nch w=2.7u l={lmin}
+XN5 m2  al m3  vss nch w=2.7u l={lmin}
+XN6 m3  bl vss vss nch w=2.7u l={lmin}
+XP1 pm  ah vdd vdd pch w=5.4u l={lmin}
+XP2 pm  bh vdd vdd pch w=5.4u l={lmin}
+XP3 out ah p4  vdd pch w=5.4u l={lmin}
+XP4 p4  bh pm  vdd pch w=5.4u l={lmin}
+XP5 out al pm  vdd pch w=5.4u l={lmin}
+XP6 out bl pm  vdd pch w=5.4u l={lmin}
+.ends ggen
+.subckt oai22 a b c d out vdd vss
+* out = NOT((a + b).(c + d))
+XN1 out a m vss nch w=0.9u l={lmin}
+XN2 out b m vss nch w=0.9u l={lmin}
+XN3 m   c vss vss nch w=0.9u l={lmin}
+XN4 m   d vss vss nch w=0.9u l={lmin}
+XP1 out a p1 vdd pch w=1.8u l={lmin}
+XP2 p1  b vdd vdd pch w=1.8u l={lmin}
+XP3 out c p2 vdd pch w=1.8u l={lmin}
+XP4 p2  d vdd vdd pch w=1.8u l={lmin}
+.ends oai22
+.subckt aoi21c a b c out vdd vss
+* out = NOT(a + b.c), c (= C0) at the transistors next to the output
+XN1 out a vss vss nch w=1.8u l={lmin}
+XN2 out c m   vss nch w=1.8u l={lmin}
+XN3 m   b vss vss nch w=1.8u l={lmin}
+XP1 out c pm  vdd pch w=3.6u l={lmin}
+XP2 out b pm  vdd pch w=3.6u l={lmin}
+XP3 pm  a vdd vdd pch w=3.6u l={lmin}
+.ends aoi21c
+.subckt nand2 a b out vdd vss
+XN1 out a m vss nch w=1.8u l={lmin}
+XN2 m   b vss vss nch w=1.8u l={lmin}
+XP1 out a vdd vdd pch w=1.8u l={lmin}
+XP2 out b vdd vdd pch w=1.8u l={lmin}
+.ends nand2
+.subckt nor2 a b out vdd vss
+XN1 out a vss vss nch w=0.9u l={lmin}
+XN2 out b vss vss nch w=0.9u l={lmin}
+XP1 out a m vdd pch w=3.6u l={lmin}
+XP2 m   b vdd vdd pch w=3.6u l={lmin}
+.ends nor2
+
+* ---------------- version 8 cells ----------------
+.subckt mir1 a b c out vdd vss
+* out = NOT maj(a, b, c)  (mirror carry gate)
+XN1 out a n1 vss nch w=2.7u l={lmin}
+XN2 n1  b vss vss nch w=2.7u l={lmin}
+XN3 out c n2 vss nch w=2.7u l={lmin}
+XN4 n2  a vss vss nch w=2.7u l={lmin}
+XN5 n2  b vss vss nch w=2.7u l={lmin}
+XP1 out a p1 vdd pch w=4.5u l={lmin}
+XP2 p1  b vdd vdd pch w=4.5u l={lmin}
+XP3 out c p2 vdd pch w=4.5u l={lmin}
+XP4 p2  a vdd vdd pch w=4.5u l={lmin}
+XP5 p2  b vdd vdd pch w=4.5u l={lmin}
+.ends mir1
+.subckt mir2 a1 b1 a0 b0 c out vdd vss
+* out = NOT maj(a1, b1, maj(a0, b0, c)); self-dual -> identical (mirror) pull-up and pull-down
+XN1 out a1 n1 vss nch w=1.8u l={lmin}
+XN2 n1  b1 vss vss nch w=1.8u l={lmin}
+XN3 out a1 x  vss nch w=1.8u l={lmin}
+XN4 out b1 x  vss nch w=1.8u l={lmin}
+XN5 x   a0 n2 vss nch w=1.8u l={lmin}
+XN6 n2  b0 vss vss nch w=1.8u l={lmin}
+XN7 x   a0 x3 vss nch w=1.8u l={lmin}
+XN8 x   b0 x3 vss nch w=1.8u l={lmin}
+XN9 x3  c  vss vss nch w=1.8u l={lmin}
+XP1 out a1 p1 vdd pch w=3.6u l={lmin}
+XP2 p1  b1 vdd vdd pch w=3.6u l={lmin}
+XP3 out a1 y  vdd pch w=3.6u l={lmin}
+XP4 out b1 y  vdd pch w=3.6u l={lmin}
+XP5 y   a0 p2 vdd pch w=3.6u l={lmin}
+XP6 p2  b0 vdd vdd pch w=3.6u l={lmin}
+XP7 y   a0 y3 vdd pch w=3.6u l={lmin}
+XP8 y   b0 y3 vdd pch w=3.6u l={lmin}
+XP9 y3  c  vdd vdd pch w=3.6u l={lmin}
+.ends mir2
+.subckt ggen8 ah bh al bl out vdd vss
+* out = NOT(ah.bh + (ah + bh).al.bl)
+XN1 out ah m1  vss nch w=3.6u l={lmin}
+XN2 m1  bh vss vss nch w=3.6u l={lmin}
+XN3 out ah m2  vss nch w=3.6u l={lmin}
+XN4 out bh m2  vss nch w=3.6u l={lmin}
+XN5 m2  al m3  vss nch w=3.6u l={lmin}
+XN6 m3  bl vss vss nch w=3.6u l={lmin}
+XP1 pm  ah vdd vdd pch w=7.2u l={lmin}
+XP2 pm  bh vdd vdd pch w=7.2u l={lmin}
+XP3 out ah p4  vdd pch w=7.2u l={lmin}
+XP4 p4  bh pm  vdd pch w=7.2u l={lmin}
+XP5 out al pm  vdd pch w=7.2u l={lmin}
+XP6 out bl pm  vdd pch w=7.2u l={lmin}
+.ends ggen8
+.subckt oai22_8 a b c d out vdd vss
+XN1 out a m vss nch w=2.7u l={lmin}
+XN2 out b m vss nch w=2.7u l={lmin}
+XN3 m   c vss vss nch w=2.7u l={lmin}
+XN4 m   d vss vss nch w=2.7u l={lmin}
+XP1 out a p1 vdd pch w=4.5u l={lmin}
+XP2 p1  b vdd vdd pch w=4.5u l={lmin}
+XP3 out c p2 vdd pch w=4.5u l={lmin}
+XP4 p2  d vdd vdd pch w=4.5u l={lmin}
+.ends oai22_8
+.subckt oai21_8 a b c out vdd vss
+* out = NOT(a.(b + c))
+XN1 out a m   vss nch w=2.7u l={lmin}
+XN2 m   b vss vss nch w=2.7u l={lmin}
+XN3 m   c vss vss nch w=2.7u l={lmin}
+XP1 out a vdd vdd pch w=5.4u l={lmin}
+XP2 out b pm  vdd pch w=5.4u l={lmin}
+XP3 pm  c vdd vdd pch w=5.4u l={lmin}
+.ends oai21_8
+.subckt nand2_8 a b out vdd vss
+XN1 out a m vss nch w=1.8u l={lmin}
+XN2 m   b vss vss nch w=1.8u l={lmin}
+XP1 out a vdd vdd pch w=1.8u l={lmin}
+XP2 out b vdd vdd pch w=1.8u l={lmin}
+.ends nand2_8
+.subckt nor2_8 a b out vdd vss
+XN1 out a vss vss nch w=0.9u l={lmin}
+XN2 out b vss vss nch w=0.9u l={lmin}
+XP1 out a m vdd pch w=3.6u l={lmin}
+XP2 m   b vdd vdd pch w=3.6u l={lmin}
+.ends nor2_8
+.subckt pcell8 a b p pbar vdd vss
+* pxn = a ? b : b_bar (XNOR), p = NOT pxn, pbar = NOT p
+XIA a ab vdd vss inv wp=1.8u wn=0.9u
+XIB b bb vdd vss inv wp=1.8u wn=0.9u
+XT1 b  pxn a  ab vdd vss tgate wp=1.8u wn=0.9u
+XT0 bb pxn ab a  vdd vss tgate wp=1.8u wn=0.9u
+XIP pxn p vdd vss inv wp=5.4u wn=2.7u
+XIPB p pbar vdd vss inv wp=5.4u wn=2.7u
+.ends pcell8
+
+.subckt oai21_c4 a b c out vdd vss
+XN1 out a m   vss nch w=1.35u l={lmin}
+XN2 m   b vss vss nch w=1.35u l={lmin}
+XN3 m   c vss vss nch w=1.35u l={lmin}
+XP1 out a vdd vdd pch w=2.7u l={lmin}
+XP2 out b pm  vdd pch w=2.7u l={lmin}
+XP3 pm  c vdd vdd pch w=2.7u l={lmin}
+.ends oai21_c4
+.subckt kgen ah bh al bl out vdd vss
+* out = NOT(ah.bh + (ah + bh).(al + bl))   (carry-out of bits 3:2 when C2 = 1)
+XN1 out ah m1  vss nch w=3.6u l={lmin}
+XN2 m1  bh vss vss nch w=3.6u l={lmin}
+XN3 out ah m2  vss nch w=3.6u l={lmin}
+XN4 out bh m2  vss nch w=3.6u l={lmin}
+XN5 m2  al vss vss nch w=3.6u l={lmin}
+XN6 m2  bl vss vss nch w=3.6u l={lmin}
+XP1 pm  ah vdd vdd pch w=5.4u l={lmin}
+XP2 pm  bh vdd vdd pch w=5.4u l={lmin}
+XP3 out ah p4  vdd pch w=5.4u l={lmin}
+XP4 p4  bh pm  vdd pch w=5.4u l={lmin}
+XP5 out al p5  vdd pch w=5.4u l={lmin}
+XP6 p5  bl pm  vdd pch w=5.4u l={lmin}
+.ends kgen
+.subckt aoi21_10 a b c out vdd vss
+* out = NOT(a + b.c)
+XN1 out a vss vss nch w=2.7u l={lmin}
+XN2 out b m   vss nch w=2.7u l={lmin}
+XN3 m   c vss vss nch w=2.7u l={lmin}
+XP1 pm  a vdd vdd pch w=5.4u l={lmin}
+XP2 out b pm  vdd pch w=5.4u l={lmin}
+XP3 out c pm  vdd pch w=5.4u l={lmin}
+.ends aoi21_10
+
+* ---------------- version 11 complex gates ----------------
+* xorg: out = NOT(a.b + ab.bb)  (= a xor b with a, ab, b, bb complementary)
+.subckt xorg a b ab bb out vdd vss
+Xn2 out a i1 vss nch w=2.7u l={lmin}
+Xn3 i1 b vss vss nch w=2.7u l={lmin}
+Xn5 out ab i4 vss nch w=2.7u l={lmin}
+Xn6 i4 bb vss vss nch w=2.7u l={lmin}
+Xp8 out a i7 vdd pch w=5.4u l={lmin}
+Xp9 out b i7 vdd pch w=5.4u l={lmin}
+Xp10 i7 ab vdd vdd pch w=5.4u l={lmin}
+Xp11 i7 bb vdd vdd pch w=5.4u l={lmin}
+.ends xorg
+* gcomp: out = NOT((x+y)(x.y + u + w)) with x, y, u, w the complement inputs  (true group generate)
+.subckt gcomp x y u w out vdd vss
+Xn2 out x i1 vss nch w=3.6u l={lmin}
+Xn3 out y i1 vss nch w=3.6u l={lmin}
+Xn5 i1 x i4 vss nch w=3.6u l={lmin}
+Xn6 i4 y vss vss nch w=3.6u l={lmin}
+Xn7 i1 u vss vss nch w=3.6u l={lmin}
+Xn8 i1 w vss vss nch w=3.6u l={lmin}
+Xp10 out x i9 vdd pch w=7.2u l={lmin}
+Xp11 i9 y vdd vdd pch w=7.2u l={lmin}
+Xp14 out x i12 vdd pch w=7.2u l={lmin}
+Xp15 out y i12 vdd pch w=7.2u l={lmin}
+Xp16 i12 u i13 vdd pch w=7.2u l={lmin}
+Xp17 i13 w vdd vdd pch w=7.2u l={lmin}
+.ends gcomp
+* tcomp: out = NOT(x.y + u.w)  (true group propagate from complements)
+.subckt tcomp x y u w out vdd vss
+Xn2 out x i1 vss nch w=2.7u l={lmin}
+Xn3 i1 y vss vss nch w=2.7u l={lmin}
+Xn5 out u i4 vss nch w=2.7u l={lmin}
+Xn6 i4 w vss vss nch w=2.7u l={lmin}
+Xp8 out x i7 vdd pch w=4.5u l={lmin}
+Xp9 out y i7 vdd pch w=4.5u l={lmin}
+Xp10 i7 u vdd vdd pch w=4.5u l={lmin}
+Xp11 i7 w vdd vdd pch w=4.5u l={lmin}
+.ends tcomp
+* kcomp: out = NOT((x+y)(x.y + u.w))  (K32 = G32 + T32 from complements)
+.subckt kcomp x y u w out vdd vss
+Xn2 out x i1 vss nch w=3.6u l={lmin}
+Xn3 out y i1 vss nch w=3.6u l={lmin}
+Xn5 i1 x i4 vss nch w=3.6u l={lmin}
+Xn6 i4 y vss vss nch w=3.6u l={lmin}
+Xn8 i1 u i7 vss nch w=3.6u l={lmin}
+Xn9 i7 w vss vss nch w=3.6u l={lmin}
+Xp11 out x i10 vdd pch w=5.4u l={lmin}
+Xp12 i10 y vdd vdd pch w=5.4u l={lmin}
+Xp14 out x i13 vdd pch w=5.4u l={lmin}
+Xp15 out y i13 vdd pch w=5.4u l={lmin}
+Xp16 i13 u vdd vdd pch w=5.4u l={lmin}
+Xp17 i13 w vdd vdd pch w=5.4u l={lmin}
+.ends kcomp
+* gcomp32: same as gcomp, sized as the K32 gate
+.subckt gcomp32 x y u w out vdd vss
+Xn2 out x i1 vss nch w=3.6u l={lmin}
+Xn3 out y i1 vss nch w=3.6u l={lmin}
+Xn5 i1 x i4 vss nch w=3.6u l={lmin}
+Xn6 i4 y vss vss nch w=3.6u l={lmin}
+Xn7 i1 u vss vss nch w=3.6u l={lmin}
+Xn8 i1 w vss vss nch w=3.6u l={lmin}
+Xp10 out x i9 vdd pch w=5.4u l={lmin}
+Xp11 i9 y vdd vdd pch w=5.4u l={lmin}
+Xp14 out x i12 vdd pch w=5.4u l={lmin}
+Xp15 out y i12 vdd pch w=5.4u l={lmin}
+Xp16 i12 u i13 vdd pch w=5.4u l={lmin}
+Xp17 i13 w vdd vdd pch w=5.4u l={lmin}
+.ends gcomp32
+* aoi22s: out = NOT(a.b + c.d)  (restoring sum / carry-out gate)
+.subckt aoi22s a b c d out vdd vss
+Xn2 out a i1 vss nch w=2.7u l={lmin}
+Xn3 i1 b vss vss nch w=2.7u l={lmin}
+Xn5 out c i4 vss nch w=2.7u l={lmin}
+Xn6 i4 d vss vss nch w=2.7u l={lmin}
+Xp8 out a i7 vdd pch w=5.4u l={lmin}
+Xp9 out b i7 vdd pch w=5.4u l={lmin}
+Xp10 i7 c vdd vdd pch w=5.4u l={lmin}
+Xp11 i7 d vdd vdd pch w=5.4u l={lmin}
+.ends aoi22s
+* aoi21d: out = NOT(a + b.c)
+.subckt aoi21d a b c out vdd vss
+Xn1 out a vss vss nch w=2.7u l={lmin}
+Xn3 out b i2 vss nch w=2.7u l={lmin}
+Xn4 i2 c vss vss nch w=2.7u l={lmin}
+Xp6 out a i5 vdd pch w=5.4u l={lmin}
+Xp7 i5 b vdd vdd pch w=5.4u l={lmin}
+Xp8 i5 c vdd vdd pch w=5.4u l={lmin}
+.ends aoi21d
+* oai21d: out = NOT(a.(b + c))
+.subckt oai21d a b c out vdd vss
+Xn2 out a i1 vss nch w=2.7u l={lmin}
+Xn3 i1 b vss vss nch w=2.7u l={lmin}
+Xn4 i1 c vss vss nch w=2.7u l={lmin}
+Xp5 out a vdd vdd pch w=5.4u l={lmin}
+Xp7 out b i6 vdd pch w=5.4u l={lmin}
+Xp8 i6 c vdd vdd pch w=5.4u l={lmin}
+.ends oai21d
+.subckt sumcell2 p pb c cb s vdd vss
+XMUX c cb p pb sxn vdd vss tgmux wp=0.9u wn=0.45u
+XOUT sxn s vdd vss inv wp=1.44u wn=0.72u
+.ends sumcell2
+
+* =====================================================================
+
+* ---------------- positive-edge TSPC D flip-flop (Yuan-Svensson, 9T + output inverter) ----
+*  One clock signal, no local clock inverter. All storage is dynamic.
+*  stage 1  x  : clk = 0 -> x = NOT d (clocked inverter);  clk = 1 -> x can only fall
+*  stage 2  y  : clk = 0 -> y precharged to 1;             clk = 1 -> y = NOT x (can only fall)
+*  stage 3  z  : clk = 1 -> z = NOT y (= NOT d sampled);    clk = 0 -> z holds (y = 1, clk nMOS off)
+*  output   q  = NOT z = d sampled at the rising clock edge
+*  Sizes (W in um, L = 0.18 um for every device):
+*    stage 1  pMOS (d), pMOS (clk) 3.6 each, nMOS (d) 1.8
+*    stage 2  pMOS (clk) 1.8, nMOS (x), nMOS (clk) 3.6 each
+*    stage 3  pMOS (y) 5.4, nMOS (clk), nMOS (y) 1.8 each
+*    output inverter Wp 3.6, Wn 1.8
+.subckt dff d q clk vdd vss
+XP1A n1 d   vdd vdd pch w=3.6u l={lmin}
+XP1B x  clk n1  vdd pch w=3.6u l={lmin}
+XN1  x  d   vss vss nch w=1.8u l={lmin}
+XP2  y  clk vdd vdd pch w=1.8u l={lmin}
+XN2A y  x   n2  vss nch w=3.6u l={lmin}
+XN2B n2 clk vss vss nch w=3.6u l={lmin}
+XP3  z  y   vdd vdd pch w=5.4u l={lmin}
+XN3A z  clk n3  vss nch w=1.8u l={lmin}
+XN3B n3 y   vss vss nch w=1.8u l={lmin}
+XO   z  q   vdd vss inv wp=3.6u wn=1.8u
+.ends dff
+* input registers: TSPC sized for fast clk-to-Q into the adder
+.subckt dffin d q clk vdd vss
+XP1A n1 d   vdd vdd pch w=3.6u l={lmin}
+XP1B x  clk n1  vdd pch w=3.6u l={lmin}
+XN1  x  d   vss vss nch w=1.8u l={lmin}
+XP2  y  clk vdd vdd pch w=1.8u l={lmin}
+XN2A y  x   n2  vss nch w=5.4u l={lmin}
+XN2B n2 clk vss vss nch w=5.4u l={lmin}
+XP3  z  y   vdd vdd pch w=10.8u l={lmin}
+XN3A z  clk n3  vss nch w=3.6u l={lmin}
+XN3B n3 y   vss vss nch w=3.6u l={lmin}
+XO   z  q   vdd vss inv wp=21.6u wn=10.8u
+.ends dffin
+* output registers: TSPC sized for low setup time
+.subckt dffout d q clk vdd vss
+XP1A n1 d   vdd vdd pch w=7.2u l={lmin}
+XP1B x  clk n1  vdd pch w=7.2u l={lmin}
+XN1  x  d   vss vss nch w=1.8u l={lmin}
+XP2  y  clk vdd vdd pch w=1.8u l={lmin}
+XN2A y  x   n2  vss nch w=1.8u l={lmin}
+XN2B n2 clk vss vss nch w=1.8u l={lmin}
+XP3  z  y   vdd vdd pch w=1.8u l={lmin}
+XN3A z  clk n3  vss nch w=1.8u l={lmin}
+XN3B n3 y   vss vss nch w=1.8u l={lmin}
+XO   z  q   vdd vss inv wp=3.6u wn=1.8u
+.ends dffout
+
+
+.subckt dffin_lay d q clk vdd vss
+M0 a_47_74_h clk a_84_14_h vss CMOSN W=3.6u L=0.18u AD=1.62p AS=0.972p PD=8.1u PS=4.14u
+M1 a_84_14_h a_26_24_h vss vss CMOSN W=3.6u L=0.18u AD=0.972p AS=1.62p PD=4.14u PS=8.1u
+M2 q a_47_74_h vss vss CMOSN W=3.6u L=0.18u AD=1.62p AS=0.972p PD=8.1u PS=4.14u
+M3 vss a_47_74_h q vss CMOSN W=3.6u L=0.18u AD=0.972p AS=0.972p PD=4.14u PS=4.14u
+M4 q a_47_74_h vss vss CMOSN W=3.6u L=0.18u AD=0.972p AS=1.053p PD=4.14u PS=4.23u
+M5 vss clk a_34_24_h vss CMOSN W=2.7u L=0.18u AD=1.053p AS=0.6075p PD=4.23u PS=3.15u
+M6 a_34_24_h a_2_34_h a_26_24_h vss CMOSN W=2.7u L=0.18u AD=0.6075p AS=0.729p PD=3.15u PS=3.24u
+M7 a_26_24_h a_2_34_h a_17_24_h vss CMOSN W=2.7u L=0.18u AD=0.729p AS=0.8505p PD=3.24u PS=3.33u
+M8 a_17_24_h clk vss vss CMOSN W=2.7u L=0.18u AD=0.8505p AS=0.6885p PD=3.33u PS=3.24u
+M9 vss d a_2_34_h vss CMOSN W=1.8u L=0.18u AD=0.6885p AS=0.81p PD=3.24u PS=4.5u
+M10 a_26_24_h clk vdd vdd CMOSP W=1.8u L=0.18u AD=0.81p AS=1.296p PD=4.5u PS=5.94u
+M11 vdd a_26_24_h a_47_74_h vdd CMOSP W=5.4u L=0.18u AD=1.296p AS=1.701p PD=5.94u PS=6.03u
+M12 a_47_74_h a_26_24_h vdd vdd CMOSP W=5.4u L=0.18u AD=1.701p AS=2.106p PD=6.03u PS=7.83u
+M13 vdd a_47_74_h q vdd CMOSP W=7.2u L=0.18u AD=2.106p AS=1.944p PD=7.83u PS=7.74u
+M14 q a_47_74_h vdd vdd CMOSP W=7.2u L=0.18u AD=1.944p AS=1.944p PD=7.74u PS=7.74u
+M15 vdd a_47_74_h q vdd CMOSP W=7.2u L=0.18u AD=1.944p AS=3.24p PD=7.74u PS=15.3u
+M16 a_2_34_h clk a_9_95_h vdd CMOSP W=3.6u L=0.18u AD=1.62p AS=0.972p PD=8.1u PS=4.14u
+M17 a_9_95_h d vdd vdd CMOSP W=3.6u L=0.18u AD=0.972p AS=1.62p PD=4.14u PS=8.1u
+C0 a_17_24_h a_2_34_h 0.0098f
+C1 a_26_24_h a_2_34_h 0.1598f
+C2 a_26_24_h a_47_74_h 0.2539f
+C3 a_26_24_h clk 0.2172f
+C4 a_26_24_h q 0.0975f
+C5 a_26_24_h vdd 0.3283f
+C6 a_26_24_h vss 0.8956f
+C7 a_2_34_h clk 0.3365f
+C8 a_2_34_h d 0.0009f
+C9 a_2_34_h vdd 0.0106f
+C10 a_2_34_h vss 0.9338f
+C11 a_47_74_h clk 0.2537f
+C12 a_47_74_h q 0.8726f
+C13 a_47_74_h vdd 1.1842f
+C14 a_47_74_h vss 1.2592f
+C15 clk d 0.2033f
+C16 clk q 0.0535f
+C17 clk vdd 0.0383f
+C18 clk vss 1.0672f
+C19 d vdd 0.0194f
+C20 d vss 0.4564f
+C21 q vdd 2.6028f
+C22 q vss 2.3518f
+C23 vdd vss 11.6380f
+.ends dffin_lay
+VDD vdd 0 1.8
+VSS vss 0 0
+VCK ck 0 PULSE(0 1.8 1.475e-09 5e-11 5e-11 1.45e-09 3e-09)
+X1 d q ck vdd vss dffin_lay
+CL q 0 100f
+VD d 0 PWL(0.000000e+00 1.8 3.675000e-09 1.8 3.725000e-09 0)
+.tran 1p 6e-09 0 1p
+.meas tran tcq TRIG v(ck) VAL=0.9 TD=4n RISE=1 TARG v(q) VAL=0.9 TD=4n FALL=1
+.control
+set num_threads=1
+run
+set curplottitle="SwastikRoyChowdhury-2025102091-I-4"
+plot v(ck)+4.4 v(d)+2.2 v(q)
+.endc
+.end

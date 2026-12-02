@@ -1,0 +1,117 @@
+magic
+tech scmos
+timestamp 1796126201
+<< nwell >>
+rect -6 89 42 189
+<< ntransistor >>
+rect 9 24 11 54
+rect 17 24 19 54
+rect 25 24 27 54
+<< ptransistor >>
+rect 9 95 11 155
+rect 17 95 19 155
+rect 25 95 27 155
+<< ndiffusion >>
+rect 8 24 9 54
+rect 11 24 17 54
+rect 19 24 20 54
+rect 24 24 25 54
+rect 27 24 28 54
+<< pdiffusion >>
+rect 8 99 9 155
+rect 4 95 9 99
+rect 11 95 12 155
+rect 16 95 17 155
+rect 19 99 20 155
+rect 24 99 25 155
+rect 19 95 25 99
+rect 27 96 28 155
+rect 27 95 32 96
+<< ndcontact >>
+rect 4 24 8 54
+rect 20 24 24 54
+rect 28 24 32 54
+<< pdcontact >>
+rect 4 99 8 155
+rect 12 95 16 155
+rect 20 99 24 155
+rect 28 96 32 155
+<< psubstratepcontact >>
+rect 2 3 6 7
+rect 11 3 15 7
+rect 20 3 24 7
+rect 29 3 33 7
+<< nsubstratencontact >>
+rect 2 182 6 186
+rect 11 182 15 186
+rect 20 182 24 186
+rect 29 182 33 186
+<< polysilicon >>
+rect 9 155 11 158
+rect 17 155 19 158
+rect 25 155 27 158
+rect 9 70 11 95
+rect 17 79 19 95
+rect 25 88 27 95
+rect 9 54 11 66
+rect 17 54 19 75
+rect 25 54 27 84
+rect 9 21 11 24
+rect 17 21 19 24
+rect 25 21 27 24
+<< polycontact >>
+rect 24 84 28 88
+rect 16 75 20 79
+rect 8 66 12 70
+<< metal1 >>
+rect 0 186 36 189
+rect 0 182 2 186
+rect 6 182 11 186
+rect 15 182 20 186
+rect 24 182 29 186
+rect 33 182 36 186
+rect 0 179 36 182
+rect 12 155 16 179
+rect 23 84 24 88
+rect 15 75 16 79
+rect 23 72 26 74
+rect 12 66 13 70
+rect 21 69 26 72
+rect 21 54 24 69
+rect 4 10 8 24
+rect 28 10 32 24
+rect 0 7 36 10
+rect 0 3 2 7
+rect 6 3 11 7
+rect 15 3 20 7
+rect 24 3 29 7
+rect 33 3 36 7
+rect 0 0 36 3
+<< m2contact >>
+rect 4 94 9 99
+rect 19 94 24 99
+rect 28 91 33 96
+rect 18 83 23 88
+rect 10 74 15 79
+rect 23 74 28 79
+rect 13 65 18 70
+<< metal2 >>
+rect 9 95 19 98
+rect 16 83 18 88
+rect 29 79 32 91
+rect 7 74 10 79
+rect 28 74 29 79
+rect 18 65 20 70
+<< m3contact >>
+rect 11 83 16 88
+rect 2 74 7 79
+rect 29 74 34 79
+rect 20 65 25 70
+<< labels >>
+rlabel m3contact 21 66 24 69 0 c
+rlabel m3contact 3 75 6 78 0 b
+rlabel m3contact 12 84 15 87 0 a
+rlabel m3contact 30 75 33 78 0 out
+rlabel metal1 0 0 36 4 0 vss
+rlabel metal1 0 185 36 189 0 vdd
+<< end >>

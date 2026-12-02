@@ -1,0 +1,14 @@
+* Part II carry-gating cell and baseline connection (W as shown, L = 0.18 um)
+* cgate: cinn = NAND(c4, mode_bar), cin = NOT cinn   -> both rails of CLA1's carry-in
+*   SIMD_MODE = 0 (mode_bar = 1): cin = c4   ;   SIMD_MODE = 1 (mode_bar = 0): cin = 0, cinn = 1
+.subckt cgate c4 mn cin cinn vdd vss
+XN1 cinn c4 m vss nch w=3.6u
+XN2 m mn vss vss nch w=3.6u
+XP1 cinn c4 vdd vdd pch w=5.4u
+XP2 cinn mn vdd vdd pch w=5.4u
+XIV cinn cin vdd vss inv wp=7.2u wn=3.6u
+.ends cgate
+* cdir: baseline 8-bit CLA, c4 wired directly to CLA1's c0; only the complement rail needs an inverter
+.subckt cdir c4 cinn vdd vss
+XIV c4 cinn vdd vss inv wp=5.4u wn=2.7u
+.ends cdir
