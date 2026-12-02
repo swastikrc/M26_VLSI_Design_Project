@@ -34,7 +34,7 @@ Every signal exists in both polarities, each made by its own gate. The complemen
 #figure(image("figures/block.png", width: 100%), caption: [Structure of the registered adder. Every carry and P/G signal exists in both polarities.])
 
 == Design details: topology and sizing (Q2)
-All devices have $L_n = L_p = 0.18$ µm $= 2 lambda$, $V_(D D) = 1.8$ V. Sizing follows the logical-effort reasoning of [13]: wider series stacks, and small gates where a signal only acts as a load. Series stacks are widened; the pair generate gates are largest because every slow path passes through them; level-2 gates and multiplexers are kept small because they load the slowest signals.
+All devices have $L_n = L_p = 0.18$ µm $= 2 lambda$, $V_(D D) = 1.8$ V. Sizing follows the logical-effort method [13]. Series stacks are widened, the pair generate gates are the largest because every slow path passes through them, and the level-2 gates and multiplexers are kept small because they load the slowest signals.
 
 #figure(table(columns: 5, align: center + horizon, inset: 4.5pt, stroke: .4pt + gray, fill: (x, y) => if y == 0 { rgb("e8eefb") }, [*Block*], [*Function*], [*Wn (µm)*], [*Wp (µm)*], [*Devices*],
 [xorg], [P, P-bar], [2.7], [5.4], [8],
@@ -55,7 +55,7 @@ All devices have $L_n = L_p = 0.18$ µm $= 2 lambda$, $V_(D D) = 1.8$ V. Sizing 
 #figure(image("figures/sch_tg.png", width: 92%), caption: [Transmission-gate multiplexer [1], [6] and, for Part II, the carry-gating cell.])
 
 == Functional simulation of each block (Q3)
-Every block, including the input inverter and the clock buffer, was simulated in NGSPICE [15] with the given BSIM3v3 model [17], schematic and extracted layout side by side. Logic gates drive the specified $20 lambda \/ 10 lambda$ inverter; the clock buffer drives 0.74 pF (the gate load of 23 flip-flops plus the extracted clock wire). Every block was taken through every ordered pair of input vectors (the transition count is in the Q5 table), and the output was compared with the Boolean function: *0 errors in schematic and in extracted layout, for every block*. Plots show one pass over all input vectors. All waveforms in this report are screenshots of the NGSPICE plot window (X11), taken when the decks in `part1_cla4/sim` and `part2_simd/sim` were run; the title bar shows the `set curplottitle` string (name, roll number, question). Measured values are printed in the strip below each plot. Layout pictures are screenshots of the MAGIC window, Verilog waveforms of GTKWave.
+Every block, including the input inverter and the clock buffer, was simulated in NGSPICE [15] with the given BSIM3v3 model [17], schematic and extracted layout side by side. Logic gates drive the specified $20 lambda \/ 10 lambda$ inverter; the clock buffer drives 0.74 pF (the gate load of 23 flip-flops plus the extracted clock wire). Every block was taken through every ordered pair of input vectors (the transition count is in the Q5 table), and the output was compared with the Boolean function: *0 errors in schematic and in extracted layout, for every block*. Plots show one pass over all input vectors. The waveforms are NGSPICE plots from the decks in `part1_cla4/sim` and `part2_simd/sim`, with the measured values printed below each plot.
 
 #figure(image("figures/ng_q3_xorg_0.png", width: 78%), caption: [Propagate gate.])
 
