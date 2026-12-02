@@ -2,7 +2,7 @@
 #set page(paper: "a4", margin: (x: 1.9cm, y: 1.9cm), numbering: "1", header: [#set text(8pt, gray); VLSI Design course project, Monsoon 2026 #h(1fr) Swastik Roy Chowdhury, 2025102091])
 #set text(font: "New Computer Modern", size: 10pt); #set par(justify: true); #set heading(numbering: "1.1"); #show heading.where(level: 1): it => { pagebreak(weak: true); it }
 #show figure.caption: set text(8.5pt); #show figure: set block(breakable: false)
-#align(center)[#v(3cm) #text(20pt, weight: "bold")[4-bit Carry Look-Ahead Adder and \ SIMD-Reconfigurable 8-bit Adder] #v(.4cm) #text(13pt)[VLSI Design Course Project, Monsoon 2026 \ IIIT Hyderabad (Instructor: Prof. Abhishek Srivastava)] #v(.6cm) #text(13pt)[*Swastik Roy Chowdhury* \ Roll No. 2025102091] #v(.8cm)]
+#align(center)[#v(3cm) #text(20pt, weight: "bold")[4-bit Carry Look-Ahead Adder and \ SIMD-Reconfigurable 8-bit Adder] #v(.4cm) #text(13pt)[VLSI Design Course Project, Monsoon 2026 \ IIIT Hyderabad (Instructor: Prof. Abhishek Srivastava)] #v(.6cm) #text(13pt)[*Swastik Roy Chowdhury* \ Roll No. 2025102091] #v(.4cm) #text(10pt)[Project files: #link("https://github.com/swastikrc/M26_VLSI_Design_Project")[`https://github.com/swastikrc/M26_VLSI_Design_Project`]] #v(.8cm)]
 #align(center)[#figure(table(columns: (1fr, auto), align: center + horizon, inset: 4.5pt, stroke: .4pt + gray, fill: (x, y) => if y == 0 { rgb("e8eefb") }, [*Result (post-layout unless stated)*], [*Value*],
 [Worst-case delay of the 4-bit CLA (schematic / post-layout)], [349.2 ps / 332.7 ps],
 [Critical vector of item 9 (A=1111, B=0000, C0 0 to 1)], [257.4 ps],
@@ -17,7 +17,7 @@
 [Verilog: CLA / SIMD adder], [533 and 262,170 checks, 0 errors]), caption: [Summary of results.])
 
 ]
-*Scope.* Parts I and II and Part III question 1 are covered. Part III question 2 (FPGA implementation and oscilloscope measurements) is *not included* in this report.
+*Scope.* All parts are covered: Parts I and II, and Part III questions 1 and 2. The FPGA experiment (Part III Q2) was done jointly in the lab with Aditya Narayan Gaur (2025102104).
 
 #pagebreak()
 #outline(depth: 2, indent: auto)
@@ -385,13 +385,84 @@ TOTAL: 262170 checks, 0 errors -> ALL PASSED
 ````]
 
 == FPGA implementation (Q2)
-Not included in this report.
+*Note.* The FPGA work was done together in the lab with Aditya Narayan Gaur (2025102104), using one shared Vivado project, board and oscilloscope set-up. The board photographs, scope captures and Vivado figures in this section come from that joint session. The schematics show the module names of the shared project (`cla4_reg`, `simd8_reg`). These have the same behaviour as `cla4_reg` and `simd_adder8_reg` from Q1: input and output registers around the adder, with `SIMD_MODE = 1` blocking the carry between the two nibbles.
+
+*Board and clocking.* Both circuits were synthesised and implemented in Vivado 2026.1 for the AMD Urbana board (RealDigital, Spartan-7 xc7s50csga324-2). The top-level modules `fpga_top_cla4` and `fpga_top_simd8` wrap the registered adder in a small amount of board logic. A counter divides the 100 MHz oscillator (pin N15) down to a 1 MHz adder clock, which is slow enough to read on the LEDs and to probe on the Pmod headers. A second counter on the adder clock can drive the carry-in automatically. It toggles every 8 adder cycles (16 µs period), so the carry path can be watched on the oscilloscope without a signal generator. The pin constraints are in `urbana_cla4.xdc` and `urbana_simd8.xdc`.
+
+#figure(table(columns: (auto, 1fr, 1fr), align: left + horizon, inset: 4.5pt, stroke: .4pt + gray, fill: (x, y) => if y == 0 { rgb("e8eefb") }, [*Board resource*], [*4-bit CLA (`fpga_top_cla4`)*], [*SIMD adder (`fpga_top_simd8`)*],
+[Slide switches], [SW3–SW0 = A, SW7–SW4 = B, SW8 = C0, SW15 = automatic C0], [SW7–SW0 = A, SW15–SW8 = B],
+[Push buttons], [–], [BTN0 toggles SIMD\_MODE, BTN1 toggles C0, BTN2 = automatic C0],
+[LEDs], [LD3–LD0 = S, LD4 = C4], [LD7–LD0 = S, LD8 = cout0, LD9 = cout1, LD13 = automatic C0, LD14 = C0, LD15 = SIMD\_MODE],
+[Pmod A], [pin 1 clock, 2 C0, 3 C4, 4/7/8/9 = S0–S3], [pin 1 clock, 2 C0, 3 SIMD\_MODE, 4 cout0, 7 cout1],
+[Pmod B], [–], [S0–S7]), caption: [Use of the board resources by the two designs.]) <tab-fpga-io>
+
+#figure(table(columns: (1fr, auto, auto), align: center + horizon, inset: 4.5pt, stroke: .4pt + gray, fill: (x, y) => if y == 0 { rgb("e8eefb") }, [*Vivado report*], [*4-bit CLA*], [*SIMD adder*],
+[Slice LUTs (of 32,600)], [13], [23],
+[Slice registers (of 65,200)], [30], [63],
+[Bonded I/O pins], [23], [49],
+[Global clock buffers (BUFG)], [1], [2],
+[Worst negative slack, 100 MHz constraint], [+7.862 ns], [+8.086 ns],
+[Worst hold slack], [+0.249 ns], [+0.203 ns],
+[Total on-chip power (dynamic part)], [0.091 W (0.019 W)], [0.109 W (0.037 W)]), caption: [Implementation results.]) <tab-fpga-impl>
+
+Both designs meet timing with a large margin (@tab-fpga-impl). Vivado gives methodology warnings because the 1 MHz clock comes from a fabric counter rather than a clock manager. At 1 MHz the margin is so large that these warnings do not affect operation. The SIMD design uses more registers, for its buttons and mode toggles, and a second global buffer for the divided clock.
+
+*Schematics.* The elaborated (RTL) view of the 4-bit design (@fig-fpga-rtl-cla4) shows the board logic: the clock divider (`div_reg`, `clk_add_reg`), the carry-in counter (`cnt_reg`) and the carry-in multiplexer. These sit around `u_cla`, which is expanded to show the input registers (`a_q`, `b_q`, `cin_q`), the combinational `cla4` and the output registers, matching Fig. 1(i) of the brief. After synthesis (@fig-fpga-synth) the adder becomes a few LUTs between two ranks of FDRE flip-flops. @fig-fpga-rtl-simd is the RTL view of the SIMD design: `u_simd` contains the two `cla4` blocks and the carry gate between them. Its synthesised netlist has the same form as @fig-fpga-synth, with 23 LUTs instead of 13, so it is not repeated.
+
+#figure(image("figures/fpga_rtl_cla4.png", width: 100%), caption: [RTL schematic of `fpga_top_cla4`, with `u_cla` (`cla4_reg`) expanded: input registers, `cla4`, output registers.]) <fig-fpga-rtl-cla4>
+
+#figure(image("figures/fpga_synth_cla4.png", width: 70%), caption: [Synthesised schematic of `cla4_reg`: FDRE flip-flops and LUTs.]) <fig-fpga-synth>
+
+#figure(image("figures/fpga_rtl_simd8.png", width: 100%), caption: [RTL schematic of `fpga_top_simd8`, with `u_simd` (`simd8_reg`) expanded.]) <fig-fpga-rtl-simd>
+
+*Test scenarios on the board.* Each design was programmed through the PROG/UART micro-USB port and run with the switch settings of @tab-fpga-tests. In every case the LEDs showed the expected result. The vectors cover a simple add, the all-generate case, a mixed case and the worst-case carry for the 4-bit CLA. For the SIMD adder, each pair of operands is applied in both modes, so that the same inputs show the carry crossing the nibble boundary in mode 0 and being blocked in mode 1.
+
+#figure(table(columns: (auto, 1fr, auto), align: left + horizon, inset: 4.5pt, stroke: .4pt + gray, fill: (x, y) => if y == 0 { rgb("e8eefb") }, [*Inputs*], [*Purpose*], [*LEDs (result)*],
+[CLA: 0001 + 0001 + 0], [1 + 1], [LD1 (0\_0010), @fig-fpga-b1],
+[CLA: 1111 + 1111 + 0], [15 + 15, all generate], [LD4–LD1 (1\_1110), @fig-fpga-b2],
+[CLA: 1111 + 1011 + 0], [15 + 11], [LD4, LD3, LD1 (1\_1010), @fig-fpga-b3],
+[CLA: 1111 + 0000 + 1], [worst-case carry], [LD4 (1\_0000)],
+[SIMD mode 0: A = 2F, B = 31], [carry crosses into the upper nibble], [S = 60 (LD6, LD5), LD8],
+[SIMD mode 1: A = 2F, B = 31], [carry blocked], [S = 50 (LD6, LD4), LD8, LD15],
+[SIMD mode 0: A = FF, B = 01], [8-bit overflow], [S = 00, LD8, LD9],
+[SIMD mode 1: A = FF, B = 01], [upper half unaffected], [S = F0 (LD7–LD4), LD8, LD15]), caption: [Board tests.]) <tab-fpga-tests>
+
+#figure(image("figures/fpga_board_cla4_1.jpg", width: 58%), caption: [4-bit CLA, SW0 and SW4 on: 0001 + 0001 = 0\_0010, only LD1 lit.]) <fig-fpga-b1>
+
+#figure(image("figures/fpga_board_cla4_2.jpg", width: 58%), caption: [4-bit CLA, SW0–SW7 on: 1111 + 1111 = 1\_1110 (LD4–LD1).]) <fig-fpga-b2>
+
+#figure(image("figures/fpga_board_cla4_3.jpg", width: 58%), caption: [4-bit CLA: 1111 + 1011 = 1\_1010 (LD4, LD3, LD1).]) <fig-fpga-b3>
+
+#figure(grid(columns: 2, gutter: 8pt,
+  [#image("figures/fpga_board_simd_m0a.jpg", width: 100%) #text(8.5pt)[(a) mode 0 (LD15 off)]],
+  [#image("figures/fpga_board_simd_m1a.jpg", width: 100%) #text(8.5pt)[(b) mode 1 (LD15 on)]],
+  [#image("figures/fpga_board_simd_m0b.jpg", width: 100%) #text(8.5pt)[(c) mode 0, second set of inputs]],
+  [#image("figures/fpga_board_simd_m1b.jpg", width: 100%) #text(8.5pt)[(d) mode 1, second set of inputs]]),
+  caption: [SIMD adder on the board in both modes.]) <fig-fpga-simd-board>
+
+*Oscilloscope waveforms.* For the scope captures the automatic carry-in was enabled, and the probes were connected to the Pmod pins through jumper wires (@fig-fpga-probe). The scope was a Keysight EDUX1052A at 2 V/div and 5 µs/div with ×10 probes, triggered on CH1 rising at 1.65 V. In every capture CH1 (yellow) is the carry-in C0: a 3.3 V square wave with a 16 µs period, high for eight adder clocks and low for eight.
+
+- *4-bit CLA, A = 1111, B = 0000 (@fig-fpga-scope-cla).* CH2 (green) is C4 and follows C0 a few microseconds later. With C0 = 1 the sum is 1111 + 1 = 1\_0000, so the carry propagates through all four bits to C4. The visible delay is from the two register stages at 1 µs per adder clock. The adder logic itself settles in nanoseconds.
+- *SIMD mode 0, A = FF, B = 00 (@fig-fpga-scope-m0).* CH2 is S4, the lowest bit of the upper nibble. It toggles opposite to C0: FF + 00 + 1 = 1\_00, so the carry out of the lower nibble enters the upper nibble and clears S4.
+- *SIMD mode 1, same inputs (@fig-fpga-scope-m1).* S4 stays high while C0 keeps toggling. The carry gate holds the carry into the upper nibble at 0, so the upper half computes F + 0 = F whatever the lower half does. The two 4-bit adders are independent.
+
+#figure(image("figures/fpga_probe_setup.jpg", width: 60%), caption: [Probe set-up: jumper wires on Pmod A of the Urbana board.]) <fig-fpga-probe>
+
+#figure(image("figures/fpga_scope_cla4.jpg", width: 58%), caption: [4-bit CLA on the FPGA: CH1 = C0, CH2 = C4 (A = 1111, B = 0000).]) <fig-fpga-scope-cla>
+
+#figure(image("figures/fpga_scope_simd_m0.jpg", width: 58%), caption: [SIMD mode 0: CH1 = C0; CH2 = S4 toggles because the carry propagates.]) <fig-fpga-scope-m0>
+
+#figure(image("figures/fpga_scope_simd_m1.jpg", width: 58%), caption: [SIMD mode 1: CH1 = C0; CH2 = S4 stays constant because the carry is blocked.]) <fig-fpga-scope-m1>
+
+The board and scope results agree with the Verilog testbenches (Q1) and the transistor-level SIMD simulations (Part II): in mode 0 the carry crosses from bit 3 into bit 4, and in mode 1 the carry gate stops it.
 
 = Limitations and files
 - Post-layout netlists contain capacitance, not wire resistance. The clock and long data wires would be somewhat slower with resistance.
 - TSPC storage is dynamic: the circuit needs a running clock, and the results hold for the given model file at 1.8 V and 27 °C only. No corners were simulated.
 - Worst-case delay and minimum period are over the stated vector sets, with 10 ps period resolution (20 ps for the 8-bit adders); the 8-bit sets are not exhaustive.
 - Every reported number can be reproduced with the decks in `part1_cla4/sim` and `part2_simd/sim` or the scripts in `tools`.
+
+All project files (netlists, layouts, simulation decks, Verilog sources, scripts and this report) are in the repository #link("https://github.com/swastikrc/M26_VLSI_Design_Project")[`https://github.com/swastikrc/M26_VLSI_Design_Project`]. The folders are listed below.
 
 #figure(table(columns: 2, align: center + horizon, inset: 4.5pt, stroke: .4pt + gray, fill: (x, y) => if y == 0 { rgb("e8eefb") }, [*Folder*], [*Content*],
 [part1\_cla4/netlist], [cla4\_registered\_v11.cir: final schematic netlist],
