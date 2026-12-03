@@ -16,4 +16,4 @@ Run a deck:      cd part1_cla4/sim && ngspice q9_critical_postlayout.cir
 Verilog:         cd part3_verilog/sim && iverilog -o t ../src/cla4.v ../tb/tb_cla4.v && vvp t
 
 Note: `ext2spice` of the Fedora build magic-8.3.590 drops all transistors with this technology file.
-The netlists here were converted from Magic's own `.ext` files by `tools/extspice.py` and checked by LVS.
+
